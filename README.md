@@ -1,56 +1,33 @@
-# VRehab - Mind-Controlled Robot 🤖🧠
+# VRehab · EEG-driven robotic arm control
 
-Control a Dobot Magic robot using your thoughts through EEG signals.
+Research prototype connecting a Lab Streaming Layer (LSL) stream to a Dobot arm through a Python desktop interface. A participant-specific logistic regression model produces binary predictions. A counter accumulates positive predictions and decreases on negative ones. Crossing the configured threshold can trigger a programmed movement.
 
-## 🚀 Quick Start
+## Run the interface
 
-1. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
+Use a desktop Python installation with Tk, a working liblsl runtime and the serial driver for your robot.
 
-2. **Connect hardware**
-   - Connect Dobot Magic robot via USB
-   - Start EEG device with LSL stream
+```bash
+python -m venv .venv
+# macOS / Linux
+source .venv/bin/activate
+# Windows PowerShell instead: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python gui-controlrobotwitheeg.py
+```
 
-3. **Run the application**
-   ```bash
-   python gui-controlrobotwitheeg.py
-   ```
+## First session
 
-## 🎮 How to Use
+1. Start the EEG stream. The GUI looks for `AURA_Power` and can fall back to an EEG-type stream. Verify the selected source, channel order and feature units before collecting training samples.
+2. Connect the EEG source and follow **Start Training**. Keep the same source and feature layout during inference.
+3. Inspect predictions and the counter before enabling movement. A threshold counts accumulated evidence in samples. Its timing depends on the incoming stream rate.
+4. For a supervised hardware trial, check the serial port, clear the workspace and follow the robot manufacturer's operating procedure. **Test Robot Movement**, **Robot Home** and threshold crossings can move hardware. Keep an independent stop available.
 
-1. **Connect Robot**: Select COM port and connect
-2. **Connect EEG**: Connect to LSL stream
-3. **Train Model**: Click "Start Training" and follow protocol
-4. **Mind Control**: Click "Start Control" and think about moving!
+## Reproducing an experiment
 
-## 🤖 Robot Controls
+Record the commit, stream metadata, training protocol, threshold and robot configuration. Evaluate on separate sessions before interpreting performance. This prototype is intended for research and education.
 
-- **🤖 Test Robot Movement**: Manual movement sequence
-- **🏠 Robot Home**: Return to safe position
-- **🎯 Mind Control**: Automatic movement when EEG threshold reached
-
-## 🛡️ Safety
-
-- Clear workspace around robot
-- Keep hands away during operation
-- Use "Robot Home" button to reset position
-
-## 📁 Files
-
-- **`gui-controlrobotwitheeg.py`** - Main GUI for robot control with EEG
-- **`eegwitharduino.py`** - Arduino EEG integration (legacy version)
-- **`requirements.txt`** - Python dependencies
-- **`README.md`** - This documentation
-
-## 📋 Requirements
-
-- Python 3.8+
-- Dobot Magic robot
-- EEG device with LSL support
-- pydobot, pylsl, scikit-learn
-
-## ⚠️ Warning
-
-This system is for research and educational purposes. Always ensure workspace is clear and keep hands away during operation.
+| File | Role |
+| --- | --- |
+| [Desktop interface](gui-controlrobotwitheeg.py) | LSL acquisition, training, prediction counter and serial control |
+| [Arduino example](eegwitharduino.py) | Legacy integration |
+| [Dependencies](requirements.txt) | Python packages |
